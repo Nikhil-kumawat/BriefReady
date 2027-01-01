@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BriefReady — Evidence-First Brief Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%238B5CF6'/%3E%3Cstop offset='100%25' stop-color='%234F46E5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 14l18 9-18 9-18-9 18-9z'/%3E%3Cpath d='M14 32l18 9 18-9'/%3E%3Cpath d='M14 41l18 9 18-9'/%3E%3C/g%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }, colors: { obsidian: { 950: '#07080C', 900: '#0D0E14', 850: '#12141C', 800: '#171923' } } } }
+    };
+  </script>
+  <style>
+    :root { --ease-spring: cubic-bezier(0.16, 1, 0.3, 1); }
+    html.dark, html.dark body { background-color: #07080C; color: #F1F5F9; }
+    html:not(.dark), html:not(.dark) body { background-color: #EFEAFF; color: #0F172A; }
+    body { font-family: 'Inter', system-ui, sans-serif; transition: background-color .45s var(--ease-spring), color .3s ease; }
+    button { transition: transform .18s var(--ease-spring), background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .25s ease; }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    .ambient-backdrop { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    html.dark .ambient-grid {
+      position: absolute; inset: 0;
+      background-image: radial-gradient(circle at 12% 10%, rgba(139,92,246,.14), transparent 36%), radial-gradient(circle at 88% 12%, rgba(20,184,166,.10), transparent 34%), linear-gradient(rgba(255,255,255,.024) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.024) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+    html:not(.dark) .ambient-grid {
+      position: absolute; inset: 0;
+      background-image: radial-gradient(circle at 50% 0%, rgba(139,92,246,.22), transparent 55%), radial-gradient(circle at 15% 40%, rgba(167,139,250,.14), transparent 45%), radial-gradient(circle at 50% -10%, transparent 24%, rgba(124,58,237,.045) 24.5%, transparent 25%), radial-gradient(circle at 50% -10%, transparent 38%, rgba(124,58,237,.04) 38.5%, transparent 39%), radial-gradient(rgba(99,102,241,.13) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+    }
+    .orb { position: absolute; border-radius: 9999px; filter: blur(90px); will-change: transform; animation: driftOrb 20s ease-in-out infinite alternate; }
+    html.dark .orb-1 { width: 480px; height: 480px; top: -160px; left: -100px; background: radial-gradient(circle, rgba(139,92,246,.16), transparent 70%); }
+    html.dark .orb-2 { width: 440px; height: 440px; top: 8%; right: -120px; background: radial-gradient(circle, rgba(20,184,166,.11), transparent 70%); animation-delay: -8s; }
+    html:not(.dark) .orb-1 { width: 620px; height: 520px; top: -200px; left: 20%; background: radial-gradient(circle, rgba(139,92,246,.28), transparent 72%); }
+    html:not(.dark) .orb-2 { width: 480px; height: 480px; bottom: -160px; right: -80px; background: radial-gradient(circle, rgba(56,189,248,.18), transparent 70%); animation-delay: -8s; }
+    @keyframes driftOrb { 0% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(26px,12px,0) scale(1.06); } 100% { transform: translate3d(-14px,26px,0) scale(0.98); } }
+    .bento-card { border-radius: 20px; transition: transform .32s var(--ease-spring), box-shadow .35s var(--ease-spring), border-color .25s ease, background .35s ease; }
+    html.dark .bento-card { border: 1px solid rgba(255,255,255,.075); background: linear-gradient(180deg, rgba(20,22,31,.92) 0%, rgba(12,13,19,.96) 100%); backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 20px 45px -24px rgba(0,0,0,.8); }
+    html.dark .bento-card-interactive:hover { transform: translateY(-3px); border-color: rgba(167,139,250,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 26px 52px -20px rgba(0,0,0,.92), 0 0 24px -10px rgba(139,92,246,.25); }
+    html:not(.dark) .bento-card { border: 1px solid rgba(255,255,255,.95); background: linear-gradient(165deg, rgba(255,255,255,.94) 0%, rgba(248,246,255,.84) 100%); backdrop-filter: blur(18px) saturate(145%); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(124,58,237,.06), 0 18px 40px -18px rgba(109,40,217,.16), 0 4px 12px -4px rgba(15,23,42,.05); }
+    html:not(.dark) .bento-card-interactive:hover { transform: translateY(-3px); border-color: rgba(139,92,246,.38); box-shadow: inset 0 1px 0 #fff, 0 26px 50px -16px rgba(109,40,217,.26), 0 8px 18px -6px rgba(15,23,42,.08); }
+    .sub-surface { border-radius: 16px; transition: transform .24s var(--ease-spring), border-color .22s ease, box-shadow .24s ease; }
+    html.dark .sub-surface { border: 1px solid rgba(255,255,255,.07); background: rgba(0,0,0,.30); }
+    html.dark .sub-surface:hover { border-color: rgba(255,255,255,.15); transform: translateY(-1px); }
+    html:not(.dark) .sub-surface { border: 1px solid rgba(124,58,237,.12); background: linear-gradient(180deg, rgba(255,255,255,.96) 0%, rgba(246,243,255,.78) 100%); box-shadow: inset 0 1px 0 #fff, 0 4px 14px -6px rgba(109,40,217,.09); }
+    html:not(.dark) .sub-surface:hover { border-color: rgba(124,58,237,.28); transform: translateY(-1px); box-shadow: inset 0 1px 0 #fff, 0 10px 22px -8px rgba(109,40,217,.17); }
+    #sidebar { transition: width .36s var(--ease-spring), transform .3s var(--ease-spring); }
+    .nav-item { position: relative; transition: all .26s var(--ease-spring); }
+    .nav-item:not(.active):hover { transform: translateX(3px); }
+    html.dark .nav-item.active { background: linear-gradient(90deg, rgba(139,92,246,.22) 0%, rgba(139,92,246,.04) 100%); border: 1px solid rgba(167,139,250,.36); box-shadow: 0 0 26px -6px rgba(139,92,246,.58); }
+    html:not(.dark) .nav-item.active { background: linear-gradient(90deg, rgba(124,58,237,.15) 0%, rgba(99,102,241,.04) 100%); border: 1px solid rgba(124,58,237,.28); box-shadow: 0 8px 20px -8px rgba(124,58,237,.32), inset 0 1px 0 rgba(255,255,255,.9); color: #4C1D95; }
+    @keyframes pillGrow { from { transform: translateY(-50%) scaleY(0.2); opacity: 0; } to { transform: translateY(-50%) scaleY(1); opacity: 1; } }
+    .nav-item.active::before { content: ''; position: absolute; left: -10px; top: 50%; transform: translateY(-50%); width: 3.5px; height: 18px; border-radius: 999px; background: #A855F7; box-shadow: 0 0 12px 2px rgba(168,85,247,.85); animation: pillGrow .3s var(--ease-spring) both; }
+    .glow-cta { position: relative; overflow: hidden; background: linear-gradient(135deg, #7C3AED 0%, #6366F1 55%, #4F46E5 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 8px 24px -6px rgba(124,58,237,.65); transition: transform .22s var(--ease-spring), box-shadow .25s ease, filter .22s ease; }
+    .glow-cta::after { content: ''; position: absolute; top: 0; left: -120%; width: 70%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent); transform: skewX(-22deg); transition: left .6s var(--ease-spring); }
+    .glow-cta:hover:not(:disabled) { transform: translateY(-1.5px); filter: brightness(1.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.32), 0 12px 30px -4px rgba(124,58,237,.85); }
+    .glow-cta:hover:not(:disabled)::after { left: 140%; }
+    .kpi-emerald::before, .kpi-amber::before, .kpi-rose::before, .kpi-violet::before { content: ''; position: absolute; top: -40px; right: -40px; width: 105px; height: 105px; border-radius: 9999px; pointer-events: none; filter: blur(26px); transition: opacity .3s ease, transform .4s var(--ease-spring); }
+    .bento-card-interactive:hover::before { transform: scale(1.2); }
+    html.dark .kpi-emerald::before { background: rgba(16,185,129,.14); }
+    html.dark .kpi-amber::before { background: rgba(245,158,11,.13); }
+    html.dark .kpi-rose::before { background: rgba(244,63,94,.13); }
+    html.dark .kpi-violet::before { background: rgba(139,92,246,.15); }
+    html:not(.dark) .kpi-emerald::before { background: rgba(16,185,129,.30); }
+    html:not(.dark) .kpi-amber::before { background: rgba(245,158,11,.28); }
+    html:not(.dark) .kpi-rose::before { background: rgba(244,63,94,.26); }
+    html:not(.dark) .kpi-violet::before { background: rgba(139,92,246,.30); }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(12px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes staggerItem { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes modalPop { from { opacity: 0; transform: scale(.94) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes toastSlide { from { opacity: 0; transform: translateY(16px) scale(.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes drawLine { from { stroke-dashoffset: 180; } to { stroke-dashoffset: 0; } }
+    .animate-enter { animation: fadeSlideUp .45s var(--ease-spring) both; }
+    .stagger-card { animation: staggerItem .38s var(--ease-spring) both; animation-delay: calc(var(--i, 0) * 28ms); }
+    .modal-pop { animation: modalPop .32s var(--ease-spring) both; }
+    .toast-slide { animation: toastSlide .28s var(--ease-spring) both; }
+    .delay-1 { animation-delay: .05s; } .delay-2 { animation-delay: .10s; } .delay-3 { animation-delay: .15s; } .delay-4 { animation-delay: .20s; }
+    .sparkline-path { stroke-dasharray: 180; stroke-dashoffset: 0; animation: drawLine .9s var(--ease-spring) both; }
+    mark { transition: box-shadow .2s ease, background-color .2s ease, transform .2s ease; }
+    mark:hover { filter: brightness(1.1); }
+    @media (prefers-reduced-motion: reduce) { .orb, .animate-enter, .stagger-card, .modal-pop, .toast-slide, .sparkline-path, .nav-item.active::before { animation: none !important; } * { transition-duration: .01ms !important; } }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,.25); border-radius: 9999px; }
+  </style>
+</head>
+<body class="text-slate-900 dark:text-slate-100 antialiased min-h-screen flex p-3 sm:p-5 gap-4">
+  <div class="ambient-backdrop"><div class="ambient-grid"></div><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+
+  <aside id="sidebar" class="relative z-10 bento-card hidden md:flex flex-col justify-between p-3.5 w-[232px] shrink-0 sticky top-5 h-[calc(100vh-2.5rem)]">
+    <div>
+      <div id="sidebarHeaderRow" class="flex items-center justify-between px-1.5 pb-4 mb-3 border-b border-violet-200/70 dark:border-white/[0.06]">
+        <div class="flex items-center gap-2.5 overflow-hidden">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center text-white shrink-0 shadow-md shadow-violet-500/30">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 12l8 4.5 8-4.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 16.5l8 4.5 8-4.5"/></svg>
+          </div>
+          <div class="sidebar-label leading-tight">
+            <span class="font-bold text-sm tracking-tight block">BriefReady</span>
+            <span class="text-[10px] text-violet-600 dark:text-violet-400 font-medium">Brief Studio</span>
+          </div>
+        </div>
+        <button onclick="toggleSidebar()" title="Collapse sidebar" class="p-1.5 rounded-lg text-slate-400 hover:text-violet-600 dark:hover:text-white hover:bg-violet-500/10">
+          <svg id="collapseIcon" class="w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+      </div>
+      <nav class="space-y-1.5" id="sidebarNav">
+        <button onclick="setView('all')" data-view="all" class="nav-item active w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-800 dark:text-white border border-transparent">
+          <span class="flex items-center gap-3"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg><span class="sidebar-label">Overview</span></span>
+        </button>
+        <button onclick="setView('audit')" data-view="audit" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-transparent">
+          <span class="flex items-center gap-3"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span class="sidebar-label">Evidence &amp; Audit</span></span>
+          <span id="navBadgeAudit" class="sidebar-label hidden px-1.5 py-0.5 text-[10px] font-semibold rounded-full border border-violet-300/60 dark:border-white/15 bg-violet-500/10 text-violet-700 dark:text-violet-300">0</span>
+        </button>
+        <button onclick="setView('brief')" data-view="brief" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-transparent">
+          <span class="flex items-center gap-3"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><span class="sidebar-label">Draft Brief</span></span>
+        </button>
+        <button onclick="setView('questions')" data-view="questions" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-transparent">
+          <span class="flex items-center gap-3"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg><span class="sidebar-label">Client Questions</span></span>
+          <span id="navBadgeQuestions" class="sidebar-label hidden px-1.5 py-0.5 text-[10px] font-semibold rounded-full border border-violet-300/60 dark:border-white/15 bg-violet-500/10 text-violet-700 dark:text-violet-300">0</span>
+        </button>
+      </nav>
+    </div>
+    <div class="pt-3 border-t border-violet-200/70 dark:border-white/[0.06] space-y-1.5">
+      <button onclick="toggleModal(true)" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-violet-700 dark:hover:text-white hover:bg-violet-500/10">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        <span class="sidebar-label">Integrity &amp; Info</span>
+      </button>
+      <button onclick="resetAll()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-rose-500 hover:bg-rose-500/10">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        <span class="sidebar-label">Reset Workspace</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="relative z-10 flex-1 min-w-0 flex flex-col gap-4 max-w-[1380px] mx-auto w-full">
+    <header class="bento-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-5 z-30">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <div class="md:hidden w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center text-white shrink-0 shadow-md shadow-violet-500/30">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 12l8 4.5 8-4.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 16.5l8 4.5 8-4.5"/></svg>
+        </div>
+        <div class="relative flex items-center">
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+          <input id="quickFilterInput" type="text" placeholder="Search audit claims..." oninput="onQuickSearch(this.value)" onkeydown="onSearchKeyDown(event)" class="pl-8 pr-8 py-1.5 w-48 sm:w-64 rounded-full text-xs border border-violet-200/80 dark:border-white/10 bg-white/85 dark:bg-white/[0.04] focus:outline-none focus:ring-2 focus:ring-violet-500/50 transition" />
+          <button id="clearSearchBtn" onclick="clearQuickSearch()" title="Clear search" class="hidden absolute right-2.5 text-[11px] text-slate-400 hover:text-rose-500 px-1">✕</button>
+        </div>
+        <span id="searchCountBadge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-violet-600 text-white shadow-sm cursor-pointer animate-enter" onclick="jumpToAuditResults()">0 matches ↓</span>
+        <span class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium border border-violet-300/60 dark:border-violet-500/25 bg-violet-500/10 text-violet-700 dark:text-violet-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Zero-Hallucination Guardrail
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <div id="exportActions" class="hidden flex items-center gap-1.5 animate-enter">
+          <button onclick="copyMarkdown()" class="px-3 py-1.5 rounded-full text-xs font-medium border border-violet-200/80 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] hover:border-violet-400">Copy .md</button>
+          <button onclick="downloadFile('md')" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-full text-xs font-medium border border-violet-200/80 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] hover:border-violet-400">↓ .md</button>
+          <button onclick="downloadFile('txt')" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-full text-xs font-medium border border-violet-200/80 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] hover:border-violet-400">↓ .txt</button>
+        </div>
+        <button onclick="toggleTheme()" title="Switch Obsidian Dark / Lavender Light" class="px-3 py-1.5 rounded-full text-xs font-medium border border-violet-200/80 dark:border-white/10 bg-white/85 dark:bg-white/[0.04] hover:border-violet-400"><span id="themeLabel">☀️ Light</span></button>
+        <button onclick="analyzeRequest()" id="topAuditBtn" class="glow-cta px-4 py-1.5 rounded-full text-xs font-semibold text-white flex items-center gap-1.5"><span>Audit Request</span><span>→</span></button>
+      </div>
+    </header>
+
+    <div id="mobileNav" class="flex md:hidden gap-1.5 overflow-x-auto pb-1">
+      <button onclick="setView('all')" data-view="all" class="px-3 py-1.5 rounded-full text-xs font-semibold bento-card text-violet-500">Overview</button>
+      <button onclick="setView('audit')" data-view="audit" class="px-3 py-1.5 rounded-full text-xs font-medium bento-card">Evidence &amp; Audit</button>
+      <button onclick="setView('brief')" data-view="brief" class="px-3 py-1.5 rounded-full text-xs font-medium bento-card">Draft Brief</button>
+      <button onclick="setView('questions')" data-view="questions" class="px-3 py-1.5 rounded-full text-xs font-medium bento-card">Questions</button>
+    </div>
+
+    <div id="focusedViewHeader" class="hidden bento-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 animate-enter">
+      <div class="flex items-center gap-3">
+        <button onclick="setView('all')" class="px-3 py-1 rounded-full text-xs font-medium border border-violet-300/60 dark:border-white/10 hover:bg-violet-500/10">← Overview</button>
+        <div>
+          <h2 id="focusedViewTitle" class="text-sm font-bold">Evidence &amp; Audit</h2>
+          <p id="focusedViewSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Focused workspace view</p>
+        </div>
+      </div>
+      <div id="focusedViewTabs" class="flex items-center gap-1.5 text-xs">
+        <button onclick="setView('audit')" data-view="audit" class="px-2.5 py-1 rounded-full border border-violet-200/70 dark:border-white/10 hover:border-violet-400">Audit</button>
+        <button onclick="setView('brief')" data-view="brief" class="px-2.5 py-1 rounded-full border border-violet-200/70 dark:border-white/10 hover:border-violet-400">Brief</button>
+        <button onclick="setView('questions')" data-view="questions" class="px-2.5 py-1 rounded-full border border-violet-200/70 dark:border-white/10 hover:border-violet-400">Questions</button>
+      </div>
+    </div>
+
+    <section id="inputSection" class="bento-card p-5 animate-enter">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-400/30">Input Request</span>
+            <h2 class="text-sm font-semibold">Paste Raw Client Message</h2>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Drop one email, Slack, or WhatsApp request. Confirmed facts are cited verbatim; unstated details stay <em>To be confirmed</em>.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] text-slate-500 dark:text-slate-400 mr-1">Presets:</span>
+          <button onclick="loadPreset(0)" class="px-3 py-1 rounded-full text-xs font-medium border border-violet-200/80 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] hover:border-violet-400">Vague Website</button>
+          <button onclick="loadPreset(1)" class="px-3 py-1 rounded-full text-xs font-medium border border-violet-200/80 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] hover:border-violet-400">Partial SaaS</button>
+          <button onclick="loadPreset(2)" class="px-3 py-1 rounded-full text-xs font-medium border border-violet-200/80 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] hover:border-violet-400">Client Portal</button>
+        </div>
+      </div>
+      <textarea id="rawInput" rows="4" placeholder='Example: "Build a modern website quickly for our dental clinic..."' class="w-full rounded-2xl border border-violet-200/80 dark:border-white/10 bg-white/90 dark:bg-black/35 px-4 py-3 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/60 transition"></textarea>
+      <div id="inputError" class="hidden mt-2 px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-500 animate-enter"></div>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
+          <span id="charCount">0 / 15,000 chars</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input type="checkbox" id="useAiToggle" onchange="toggleApiKeyBox()" class="rounded border-slate-400 text-violet-600" />
+            <span>Use Gemini API (optional, runs offline by default)</span>
+          </label>
+          <input type="password" id="geminiKeyInput" placeholder="Gemini API key (memory only)" class="hidden rounded-full border border-violet-200 dark:border-white/10 bg-white/90 dark:bg-black/40 px-3 py-1 text-xs w-56 focus:outline-none focus:ring-1 focus:ring-violet-500 transition" />
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="clearInput()" class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-violet-200/80 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5">Clear</button>
+          <button id="analyzeBtn" onclick="analyzeRequest()" class="glow-cta px-4 py-1.5 rounded-full text-xs font-semibold text-white">Audit &amp; Generate Brief</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="emptyState" class="bento-card p-10 sm:p-12 text-center flex flex-col items-center justify-center animate-enter delay-1">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-500/25 mb-4">✦ Built for Freelancers &amp; Small Teams</div>
+      <h3 id="emptyHeroTitle" class="text-xl sm:text-2xl font-bold tracking-tight mb-2">Turn messy requests into clear, auditable briefs</h3>
+      <p id="emptyHeroDesc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-lg mb-5">Click below to load a sample client request and inspect confirmed requirements, vague buzzwords, and prioritised client questions.</p>
+      <button onclick="runSampleAudit()" class="glow-cta px-5 py-2.5 rounded-full text-xs font-semibold text-white">Run Audit on Sample Request →</button>
+    </div>
+
+    <div id="resultsWorkspace" class="hidden space-y-4">
+      <div id="searchBanner" class="hidden bento-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-violet-500/40 bg-violet-500/10 animate-enter">
+        <div class="flex items-center gap-2 text-xs"><span class="w-2 h-2 rounded-full bg-violet-500 animate-pulse"></span><span id="searchBannerText"></span></div>
+        <div class="flex items-center gap-2 text-xs">
+          <button onclick="jumpToAuditResults()" class="font-semibold text-violet-600 dark:text-violet-300 hover:underline">Jump to results ↓</button>
+          <button onclick="clearQuickSearch()" class="px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-white/10 border border-violet-300/40 dark:border-white/10 hover:border-rose-400">Clear search</button>
+        </div>
+      </div>
+
+      <div id="kpiStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div onclick="setView('audit')" class="cursor-pointer bento-card bento-card-interactive kpi-emerald p-4 relative overflow-hidden animate-enter delay-1">
+          <div class="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-center justify-between"><span>Confirmed Claims</span><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Cited</span></div>
+          <div id="kpiConfirmed" class="text-2xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">0</div>
+          <svg class="w-full h-8 mt-1" viewBox="0 0 120 30" fill="none"><defs><linearGradient id="gradEmerald" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10B981" stop-opacity="0.28"/><stop offset="100%" stop-color="#10B981" stop-opacity="0"/></linearGradient></defs><path d="M2 24 C 20 19, 34 9, 54 15 C 74 21, 94 7, 118 5 L 118 30 L 2 30 Z" fill="url(#gradEmerald)"/><path class="sparkline-path" d="M2 24 C 20 19, 34 9, 54 15 C 74 21, 94 7, 118 5" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <div onclick="setView('audit')" class="cursor-pointer bento-card bento-card-interactive kpi-amber p-4 relative overflow-hidden animate-enter delay-2">
+          <div class="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-center justify-between"><span>Unclear / Vague</span><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">Flagged</span></div>
+          <div id="kpiUnclear" class="text-2xl font-bold mt-1 text-amber-600 dark:text-amber-400">0</div>
+          <svg class="w-full h-8 mt-1" viewBox="0 0 120 30" fill="none"><defs><linearGradient id="gradAmber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F59E0B" stop-opacity="0.26"/><stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/></linearGradient></defs><path d="M2 16 C 22 25, 42 7, 66 17 C 88 25, 102 11, 118 13 L 118 30 L 2 30 Z" fill="url(#gradAmber)"/><path class="sparkline-path" d="M2 16 C 22 25, 42 7, 66 17 C 88 25, 102 11, 118 13" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <div onclick="setView('audit')" class="cursor-pointer bento-card bento-card-interactive kpi-rose p-4 relative overflow-hidden animate-enter delay-3">
+          <div class="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-center justify-between"><span>Missing Decisions</span><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400">TBC</span></div>
+          <div id="kpiMissing" class="text-2xl font-bold mt-1 text-rose-600 dark:text-rose-400">0</div>
+          <svg class="w-full h-8 mt-1" viewBox="0 0 120 30" fill="none"><defs><linearGradient id="gradRose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F43F5E" stop-opacity="0.24"/><stop offset="100%" stop-color="#F43F5E" stop-opacity="0"/></linearGradient></defs><path d="M2 10 C 28 12, 44 23, 68 19 C 90 15, 104 23, 118 21 L 118 30 L 2 30 Z" fill="url(#gradRose)"/><path class="sparkline-path" d="M2 10 C 28 12, 44 23, 68 19 C 90 15, 104 23, 118 21" stroke="#F43F5E" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <div onclick="setView('questions')" class="cursor-pointer bento-card bento-card-interactive kpi-violet p-4 relative overflow-hidden animate-enter delay-4">
+          <div class="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-center justify-between"><span>Client Questions</span><button onclick="event.stopPropagation(); copyClientMessage()" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-700 dark:text-violet-300 hover:bg-violet-500/25">Copy</button></div>
+          <div id="kpiQuestions" class="text-2xl font-bold mt-1 text-violet-600 dark:text-violet-400">0</div>
+          <div id="auditMeta" class="text-[10px] text-slate-500 dark:text-slate-400 mt-4 truncate"></div>
+        </div>
+      </div>
+
+      <div id="sectionAudit" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch animate-enter">
+        <div class="bento-card p-5 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-sm font-semibold">Original Request &amp; Inline Evidence</h3>
+            <div class="flex items-center gap-1.5 text-[10px] font-semibold">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">Confirmed</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25">Unclear</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Click any highlighted phrase to inspect matching audit claims.</p>
+          <div id="evidenceBox" class="sub-surface p-4 text-sm leading-relaxed whitespace-pre-wrap flex-1"></div>
+          <div id="activeFilterBar" class="hidden mt-3 flex items-center justify-between text-xs bg-violet-500/10 border border-violet-500/30 rounded-xl px-3 py-2 animate-enter">
+            <span id="activeFilterText"></span>
+            <button onclick="setActiveCitation(null)" class="text-violet-600 dark:text-violet-400 font-medium hover:underline">Clear filter</button>
+          </div>
+        </div>
+
+        <div id="auditCardContainer" class="bento-card p-5 flex flex-col transition-all">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-semibold">Requirement Audit</h3>
+              <span id="auditMatchPill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/20 text-violet-600 dark:text-violet-300"></span>
+            </div>
+            <div id="auditFilterBtns" class="flex flex-wrap items-center gap-1 text-[11px]"></div>
+          </div>
+          <div id="guardrailWarnings" class="hidden mb-3 p-3 rounded-xl bg-violet-500/10 border border-violet-500/30 text-xs text-violet-700 dark:text-violet-300 animate-enter"></div>
+          <div id="vagueFlagsBox" class="hidden sub-surface mb-3 p-3 animate-enter"></div>
+          <div id="auditItemsList" class="space-y-2.5 overflow-y-auto max-h-[420px] pr-1"></div>
+        </div>
+      </div>
+
+      <div id="sectionBriefRow" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start animate-enter">
+        <div id="sectionBrief" class="lg:col-span-7 bento-card p-5">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h3 class="text-sm font-semibold">Editable Draft Brief (Confirmed Facts Only)</h3>
+            <span class="text-[11px] text-slate-400">Inline editable · Auto-saved</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Unresolved decisions remain explicitly marked <strong>To be confirmed</strong>.</p>
+          <div id="briefFieldsContainer" class="space-y-3"></div>
+        </div>
+
+        <div id="rightStack" class="lg:col-span-5 space-y-4">
+          <div id="sectionDeliverables" class="bento-card p-5">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h3 class="text-sm font-semibold">Deliverables Checklist</h3>
+              <span id="deliverableProgress" class="text-xs text-slate-400"></span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Derived strictly from confirmed scope; custom items start as TBC.</p>
+            <div id="deliverablesList" class="space-y-2 mb-3"></div>
+            <form onsubmit="addDeliverable(event)" class="flex gap-2">
+              <input id="newDeliverableInput" type="text" placeholder="Add deliverable (tagged TBC)..." class="flex-1 rounded-full border border-violet-200/80 dark:border-white/10 bg-white/85 dark:bg-black/35 px-3.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500/60 transition" />
+              <button type="submit" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 dark:bg-white/10 text-white hover:bg-violet-600">+ Add</button>
+            </form>
+          </div>
+
+          <div id="sectionQuestions" class="bento-card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <h3 id="questionsHeader" class="text-sm font-semibold">Prioritised Client Questions</h3>
+              <button onclick="copyClientMessage()" class="glow-cta px-3.5 py-1.5 rounded-full text-xs font-semibold text-white">Copy Message</button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Ordered by impact (P1 → P3). Edit inline before sending.</p>
+            <div id="questionsList" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <div id="messagePreviewCol" class="hidden lg:col-span-5 bento-card p-5 animate-enter">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-sm font-semibold">Ready-to-Send Client Message</h3>
+            <button onclick="copyClientMessage()" class="px-3 py-1 rounded-full text-xs font-medium border border-violet-300/60 dark:border-white/15 hover:border-violet-400">Copy Text</button>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Updates live as you edit or remove questions on the left.</p>
+          <pre id="clientMessagePreview" class="sub-surface p-4 text-xs leading-relaxed whitespace-pre-wrap font-sans"></pre>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center text-[11px] text-slate-500 py-2">
+      BriefReady · Developed by <a href="https://www.linkedin.com/in/nikhilcse/" target="_blank" rel="noopener noreferrer" class="underline hover:text-violet-500">Nikhil Kumawat</a> ·
+      <button onclick="toggleModal(true)" class="underline hover:text-violet-500">AI &amp; Integrity Disclosures</button>
+    </footer>
+  </div>
+
+  <div id="disclosureModal" onclick="if(event.target===this) toggleModal(false)" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="bento-card max-w-lg w-full p-6 modal-pop">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base font-bold">Submission Integrity &amp; AI Disclosure</h2>
+        <button onclick="toggleModal(false)" class="px-2 py-1 text-xs rounded-lg hover:bg-violet-500/10">✕</button>
+      </div>
+      <div class="space-y-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        <p><strong class="text-slate-900 dark:text-white block">Developed by</strong> <a href="https://www.linkedin.com/in/nikhilcse/" target="_blank" rel="noopener noreferrer" class="underline hover:text-violet-500">Nikhil Kumawat</a> (Solo Founder &amp; Full-Stack Dev).</p>
+        <p><strong class="text-slate-900 dark:text-white block">Zero-Hallucination Pipeline:</strong> Runs locally via deterministic rule/lexicon checks by default. When optional Gemini API mode is enabled, it cascades <code>gemini-3.5-flash-lite</code> → <code>gemini-3.6-flash</code> → <code>gemini-helium</code> at <code>temperature: 0</code>, then merges deterministic vague-term and missing-slot guardrails while verifying every citation verbatim.</p>
+        <p><strong class="text-slate-900 dark:text-white block">Tech &amp; Privacy:</strong> Single-file HTML5 + Vanilla JS + Tailwind CDN. Drafts stay in browser <code>localStorage</code>; nothing is uploaded unless optional Gemini API mode is enabled.</p>
+      </div>
+      <div class="mt-5 flex justify-end">
+        <button onclick="toggleModal(false)" class="glow-cta px-4 py-1.5 rounded-full text-xs font-semibold text-white">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl toast-slide"></div>
+
+  <script>
+    const STORAGE_KEY = 'briefready.studio.v10';
+    const TBC_VALUE = 'To be confirmed';
+    const PRESETS = [
+      `Hey, we need you to build a modern website quickly for our local dental clinic. It should look clean, simple, and work nicely on phones. Let's get it live ASAP so we can start taking bookings.`,
+      `Hi Nikhil, we need a 5-page marketing website built in Next.js and Tailwind CSS before May 15. Pages needed: Home, Pricing, About, Blog, and Contact. Our marketing team will provide all copy and brand logos in Figma by May 1. Include a Stripe checkout button on the Pricing page and a simple contact form. Make sure it feels fast and enterprise-ready.`,
+      `Need a lightweight client portal where customers log in and download monthly PDF invoices. Must integrate with our existing system somehow and look professional. Budget is tight, hoping to launch in a few weeks. Need basic admin upload too.`
+    ];
+    const VAGUE_LEXICON = [
+      { pattern: /\bmodern\b/gi, term: 'modern', whyUnclear: 'Subjective visual style; lacks design references or brand guidelines.', question: 'What does "modern" look like to you—can you share 2–3 reference sites or brand guidelines?' },
+      { pattern: /\b(quickly|asap|soon|in a few weeks|fast)\b/gi, term: 'vague timeline', whyUnclear: 'No exact calendar launch date or milestone schedule defined.', question: 'What exact calendar date do you need the final launch, and are there interim review dates?' },
+      { pattern: /\bsimple\b/gi, term: 'simple', whyUnclear: 'Ambiguous complexity boundary; hides exact fields or interactions.', question: 'Which exact fields, steps, or interactions should be included so "simple" matches your expectations?' },
+      { pattern: /\bclean\b/gi, term: 'clean', whyUnclear: 'Subjective aesthetic preference without layout or accessibility specs.', question: 'Are there specific layout or accessibility standards you expect for a "clean" interface?' },
+      { pattern: /\b(nicely|professional|enterprise-ready|lightweight)\b/gi, term: 'subjective quality', whyUnclear: 'Unmeasurable quality label without device, speed, or compliance targets.', question: 'What measurable criteria (browsers, devices, load speed, or compliance) define success here?' },
+      { pattern: /\b(somehow|etc\.?|and more|basic)\b/gi, term: 'open-ended scope', whyUnclear: 'Leaves integration method or feature boundaries undefined.', question: 'Please list every exact integration or sub-feature required—what is in or out of scope?' },
+      { pattern: /\bbudget is tight\b/gi, term: 'budget is tight', whyUnclear: 'Mentions budget constraint without stating a numeric range or cap.', question: 'What is your approved budget range or ceiling for this phase?' },
+      { pattern: /\b(aaa|world[- ]class|top[- ]notch|premium|high[- ]quality|scalable|robust|seamless|intuitive|affordable|cheap|polished|sleek|amazing)\b/gi, term: 'subjective scope/quality', whyUnclear: 'High-level quality or scale label without concrete features, benchmarks, or constraints.', question: 'What measurable scope, target platforms, or quality benchmarks define this requirement?' },
+      { pattern: /\b(fullstack|full[- ]stack)\b/gi, term: 'fullstack', whyUnclear: 'Does not specify exact frontend, backend, database, or hosting stack.', question: 'Which specific frontend, backend, and database technologies are required or preferred?' }
+    ];
+    const BRIEF_LABELS = {
+      projectGoal: 'Project Summary & Goal', pagesAndScope: 'Pages & Scope', confirmedFeatures: 'Confirmed Features & Functionality',
+      contentAndAssetsOwner: 'Content & Asset Ownership', timelineAndDeadlines: 'Timeline & Deadlines', constraintsAndTech: 'Technical & Budget Constraints', definitionOfDone: 'Definition of Done / Acceptance'
+    };
+    const VIEW_META = {
+      audit: { title: 'Evidence & Audit', subtitle: 'Inline verbatim source quotes alongside Confirmed, Unclear & Missing claims' },
+      brief: { title: 'Draft Brief & Deliverables', subtitle: 'Inline-editable brief (confirmed facts only) and deliverables checklist' },
+      questions: { title: 'Prioritised Client Questions', subtitle: 'Edit follow-up questions and preview the client message before copying' }
+    };
+
+    let state = { darkMode: true, sidebarCollapsed: false, currentView: 'all', rawRequest: PRESETS[0], audit: null, editedBrief: null, editedDeliverables: null, editedQuestions: null, statusFilter: 'ALL', activeCitation: null, quickSearch: '' };
+
+    function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+    function highlightEsc(s, q) {
+      const t = String(s ?? ''); if (!q) return esc(t);
+      const rx = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+      return t.split(rx).map((p, i) => i % 2 === 1 ? `<mark class="bg-violet-500/35 text-violet-950 dark:text-white rounded px-0.5 ring-1 ring-violet-400/60 font-semibold">${esc(p)}</mark>` : esc(p)).join('');
+    }
+    function triggerReveal(el) { if (!el) return; el.classList.remove('animate-enter'); void el.offsetWidth; el.classList.add('animate-enter'); }
+    function animateCount(el, target) {
+      const end = Number(target) || 0;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || end === 0) { el.textContent = end; return; }
+      const st = performance.now(), dur = 420;
+      const step = now => { const p = Math.min((now - st) / dur, 1), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(e * end); if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }
+    function showToast(m) {
+      const el = document.getElementById('toast'); el.textContent = m; el.classList.remove('hidden','toast-slide'); void el.offsetWidth; el.classList.add('toast-slide');
+      clearTimeout(window._tt); window._tt = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+    async function copyText(str) {
+      try { await navigator.clipboard.writeText(str); return true; }
+      catch {
+        const ta = document.createElement('textarea'); ta.value = str; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok;
+      }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ darkMode: state.darkMode, sidebarCollapsed: state.sidebarCollapsed, rawRequest: state.rawRequest, audit: state.audit, editedBrief: state.editedBrief, editedDeliverables: state.editedDeliverables, editedQuestions: state.editedQuestions })); } catch {}
+    }
+    function loadState() {
+      try { const r = localStorage.getItem(STORAGE_KEY); if (r) Object.assign(state, JSON.parse(r)); } catch {}
+    }
+    function findCitationRange(src, cite) {
+      if (!cite || !cite.trim() || !src) return null;
+      const c = cite.trim(), idx = src.toLowerCase().indexOf(c.toLowerCase());
+      if (idx !== -1) return { start: idx, end: idx + c.length, matchedText: src.slice(idx, idx + c.length) };
+      const toks = c.split(/\s+/).filter(Boolean).map(t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+      if (!toks.length) return null;
+      const m = new RegExp(toks.join('\\s+'), 'i').exec(src);
+      return m ? { start: m.index, end: m.index + m[0].length, matchedText: m[0] } : null;
+    }
+
+    function enforceGrounding(rawSource, candidate) {
+      const warnings = [];
+      const items = (candidate.items || []).map((item, idx) => {
+        const s = { id: item.id || `item-${idx+1}`, category: item.category || 'Deliverable', label: item.label || 'Requirement', status: ['CONFIRMED','UNCLEAR','MISSING'].includes(item.status) ? item.status : 'MISSING', citation: item.citation ?? null, reason: item.reason || '' };
+        if (s.status === 'MISSING') return { ...s, citation: null };
+        const m = findCitationRange(rawSource, s.citation);
+        if (!m) { warnings.push(`Downgraded ungrounded ${s.status} claim "${s.label}" to MISSING.`); return { ...s, status: 'MISSING', citation: null, reason: `${s.reason} (Downgraded: quote not found verbatim.)` }; }
+        return { ...s, citation: m.matchedText };
+      });
+      const vagueTerms = (candidate.vagueTerms || []).filter(v => { const m = findCitationRange(rawSource, v.citation); if (!m) return false; v.citation = m.matchedText; return true; });
+      const deliverables = (candidate.deliverables || []).map((d, idx) => {
+        const sd = { id: d.id || `del-${idx+1}`, text: d.text || 'Deliverable item', citation: d.citation ?? null, status: d.status === 'CONFIRMED' ? 'CONFIRMED' : 'TBC', done: Boolean(d.done) };
+        if (sd.status === 'TBC') return sd;
+        const m = findCitationRange(rawSource, sd.citation);
+        return m ? { ...sd, citation: m.matchedText } : { ...sd, status: 'TBC', citation: null };
+      });
+      const questions = (candidate.questions || []).map((q, idx) => ({ id: q.id || `q-${idx+1}`, priority: ['P1','P2','P3'].includes(q.priority) ? q.priority : 'P2', question: q.question || '', relatedStatus: q.relatedStatus === 'UNCLEAR' ? 'UNCLEAR' : 'MISSING', citation: q.citation ?? null })).filter(q => q.question.trim());
+      const bf = candidate.briefFields || {}, cf = v => (v && String(v).trim() ? String(v).trim() : TBC_VALUE);
+      return {
+        items, vagueTerms,
+        briefFields: { projectGoal: cf(bf.projectGoal), pagesAndScope: cf(bf.pagesAndScope), confirmedFeatures: cf(bf.confirmedFeatures), contentAndAssetsOwner: cf(bf.contentAndAssetsOwner), timelineAndDeadlines: cf(bf.timelineAndDeadlines), constraintsAndTech: cf(bf.constraintsAndTech), definitionOfDone: cf(bf.definitionOfDone) },
+        deliverables, questions, engineUsed: candidate.engineUsed || 'deterministic-offline', groundingWarnings: warnings, analyzedAt: new Date().toISOString()
+      };
+    }
+
+    function mergeWithDeterministicBaseline(rawText, llmResult) {
+      const base = runDeterministicAudit(rawText);
+      const items = llmResult.items.map(item => {
+        if (item.status === 'CONFIRMED' && item.citation && VAGUE_LEXICON.some(v => { v.pattern.lastIndex = 0; return v.pattern.test(item.citation); })) {
+          return { ...item, status: 'UNCLEAR', reason: `${item.reason} (Flagged: contains vague wording.)` };
+        }
+        return item;
+      });
+      for (const bi of base.items) {
+        if (bi.status === 'UNCLEAR' && bi.citation) {
+          const exists = items.some(i => i.status === 'UNCLEAR' && (i.citation || '').toLowerCase().includes(bi.citation.toLowerCase()));
+          if (!exists) items.push(bi);
+        } else if (bi.status === 'MISSING') {
+          const exists = items.some(i => i.status === 'MISSING' && i.category === bi.category);
+          if (!exists) items.push(bi);
+        }
+      }
+      const vagueMap = new Map();
+      [...base.vagueTerms, ...llmResult.vagueTerms].forEach(v => vagueMap.set(v.citation.toLowerCase(), v));
+      const qMap = new Map();
+      [...llmResult.questions, ...base.questions].forEach(q => {
+        const key = (q.citation || q.question.slice(0, 32)).toLowerCase();
+        if (!qMap.has(key)) qMap.set(key, q);
+      });
+      const prio = { P1: 1, P2: 2, P3: 3 };
+      const mergedQs = Array.from(qMap.values()).sort((a, b) => prio[a.priority] - prio[b.priority]).slice(0, 8);
+      return { ...llmResult, items, vagueTerms: Array.from(vagueMap.values()), questions: mergedQs };
+    }
+
+    function runDeterministicAudit(rawText) {
+      const text = rawText.trim(), sentences = text.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
+      const items = [], vagueTerms = [], deliverables = [], questions = [];
+      let iC = 1, dC = 1, qC = 1;
+      const findFirst = rx => { const m = rx.exec(text); return m ? m[0].trim() : null; };
+      const seenV = new Set();
+      for (const e of VAGUE_LEXICON) {
+        e.pattern.lastIndex = 0; let m;
+        while ((m = e.pattern.exec(text)) !== null) {
+          const ph = m[0], k = e.term + ':' + ph.toLowerCase();
+          if (seenV.has(k)) continue; seenV.add(k);
+          vagueTerms.push({ term: ph, citation: ph, whyUnclear: e.whyUnclear });
+          items.push({ id: `item-${iC++}`, category: e.term.includes('timeline') ? 'Timeline' : 'Constraint', label: `Ambiguous phrasing: "${ph}"`, status: 'UNCLEAR', citation: ph, reason: e.whyUnclear });
+          questions.push({ id: `q-${qC++}`, priority: e.term.includes('timeline') ? 'P1' : 'P2', question: e.question, relatedStatus: 'UNCLEAR', citation: ph });
+        }
+      }
+      const artifact = findFirst(/\b(\d+-page\s+)?(marketing\s+)?(website|web\s*app|landing\s*page|client\s*portal|mobile\s*app|ios\s+app|android\s+app|e-?commerce\s*store|dashboard|game|api|backend|chrome\s+extension|saas|crm|chatbot|ai\s+agent|software|platform|app)\b/i);
+      const pagesSentence = sentences.find(s => /\bpages?\s*(needed|required|include|:)/i.test(s));
+      const pageCount = findFirst(/\b\d+\s*-?\s*pages?\b/i);
+      let pagesAndScope = TBC_VALUE;
+      if (pagesSentence) {
+        pagesAndScope = pagesSentence;
+        items.push({ id: `item-${iC++}`, category: 'Deliverable', label: 'Explicit page list specified', status: 'CONFIRMED', citation: pagesSentence, reason: 'Client explicitly named required pages.' });
+        deliverables.push({ id: `del-${dC++}`, text: `Build specified pages (${pagesSentence})`, citation: pagesSentence, status: 'CONFIRMED', done: false });
+      } else if (pageCount) {
+        pagesAndScope = `${pageCount} (page names To be confirmed)`;
+        items.push({ id: `item-${iC++}`, category: 'Deliverable', label: `Page count stated (${pageCount}), names missing`, status: 'UNCLEAR', citation: pageCount, reason: 'Page count given without individual page purposes.' });
+      } else if (artifact) {
+        items.push({ id: `item-${iC++}`, category: 'Deliverable', label: `Requested artifact: ${artifact}`, status: 'CONFIRMED', citation: artifact, reason: 'Deliverable type stated, exact scope/screens missing.' });
+        deliverables.push({ id: `del-${dC++}`, text: `Deliver ${artifact} (exact scope To be confirmed)`, citation: artifact, status: 'CONFIRMED', done: false });
+        items.push({ id: `item-${iC++}`, category: 'Deliverable', label: 'Exact scope, pages/screens & target platforms', status: 'MISSING', citation: null, reason: 'Does not specify exact screens, levels, pages, or target platforms.' });
+        questions.push({ id: `q-${qC++}`, priority: 'P1', question: 'What exact pages, screens, or target platforms are required in scope?', relatedStatus: 'MISSING', citation: null });
+      } else {
+        items.push({ id: `item-${iC++}`, category: 'Deliverable', label: 'Core deliverable & scope boundaries', status: 'MISSING', citation: null, reason: 'No deliverable format, page count, or platform stated.' });
+        questions.push({ id: `q-${qC++}`, priority: 'P1', question: 'What exact deliverable do you need (website, web app, mobile app, software) and how many pages/views?', relatedStatus: 'MISSING', citation: null });
+      }
+      const featureMap = [
+        { rx: /\b(stripe\s+checkout(\s+button)?)\b/i, label: 'Stripe checkout integration' },
+        { rx: /\b(contact\s+form)\b/i, label: 'Contact form' },
+        { rx: /\b(booking(s)?|appointment\s+scheduling)\b/i, label: 'Booking / appointment flow' },
+        { rx: /\b(log\s*in|authentication|sign\s*in)\b/i, label: 'Customer login / authentication' },
+        { rx: /\b(download\s+monthly\s+pdf\s+invoices|pdf\s+invoices)\b/i, label: 'Monthly PDF invoice download' },
+        { rx: /\b(admin\s+upload)\b/i, label: 'Admin file upload' }
+      ];
+      const confirmedFeatures = [];
+      for (const fp of featureMap) {
+        const m = findFirst(fp.rx);
+        if (m) {
+          if (/taking bookings/i.test(text) && fp.label.includes('Booking')) {
+            items.push({ id: `item-${iC++}`, category: 'Feature', label: 'Booking capability mentioned without tool/rules', status: 'UNCLEAR', citation: m, reason: 'Does not clarify existing booking tool vs custom flow.' });
+            questions.push({ id: `q-${qC++}`, priority: 'P1', question: 'For bookings, should we embed an existing tool (e.g., Calendly/clinic software) or build a custom request form?', relatedStatus: 'UNCLEAR', citation: m });
+          } else {
+            confirmedFeatures.push(`${fp.label} ("${m}")`);
+            items.push({ id: `item-${iC++}`, category: 'Feature', label: fp.label, status: 'CONFIRMED', citation: m, reason: 'Explicitly requested in client message.' });
+            deliverables.push({ id: `del-${dC++}`, text: `Implement ${fp.label}`, citation: m, status: 'CONFIRMED', done: false });
+          }
+        }
+      }
+      const sysInt = findFirst(/\bintegrate\s+with\s+our\s+existing\s+system\b/i);
+      if (sysInt) {
+        items.push({ id: `item-${iC++}`, category: 'Constraint', label: 'Unspecified existing system integration', status: 'UNCLEAR', citation: sysInt, reason: 'Does not name the software or API documentation.' });
+        questions.push({ id: `q-${qC++}`, priority: 'P1', question: 'Which exact existing system must we integrate with, and are API docs available?', relatedStatus: 'UNCLEAR', citation: sysInt });
+      }
+      if (!confirmedFeatures.length && !sysInt) {
+        items.push({ id: `item-${iC++}`, category: 'Feature', label: 'Core functional features & user actions', status: 'MISSING', citation: null, reason: 'No concrete interactive features specified.' });
+        questions.push({ id: `q-${qC++}`, priority: 'P1', question: 'What specific actions must visitors/users be able to do (forms, payments, accounts, core mechanics)?', relatedStatus: 'MISSING', citation: null });
+      }
+      const techMatches = [], techRx = /\b(next\.?js|react|tailwind\s*css|wordpress|webflow|shopify|stripe|figma|unity|unreal)\b/gi, seenTech = new Set();
+      let tm;
+      while ((tm = techRx.exec(text)) !== null) {
+        if (!seenTech.has(tm[0].toLowerCase())) { seenTech.add(tm[0].toLowerCase()); techMatches.push(tm[0]); items.push({ id: `item-${iC++}`, category: 'Constraint', label: `Named tool/stack: ${tm[0]}`, status: 'CONFIRMED', citation: tm[0], reason: 'Explicitly named in request.' }); }
+      }
+      const phoneReq = findFirst(/\bwork\s+nicely\s+on\s+phones\b/i);
+      if (phoneReq) { items.push({ id: `item-${iC++}`, category: 'Constraint', label: 'Mobile phone support requested', status: 'CONFIRMED', citation: phoneReq, reason: 'Explicit mobile responsiveness requirement.' }); techMatches.push('Mobile responsive ("work nicely on phones")'); }
+      const exactDate = findFirst(/\b(before|by|on)\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}(\s*,?\s*\d{4})?\b|\b\d{4}-\d{2}-\d{2}\b/i);
+      const relDate = findFirst(/\b(in|within|by)\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(hours?|days?|weeks?|months?)\b/i);
+      let timelineAndDeadlines = TBC_VALUE;
+      if (exactDate) {
+        timelineAndDeadlines = exactDate;
+        items.push({ id: `item-${iC++}`, category: 'Timeline', label: `Target deadline: ${exactDate}`, status: 'CONFIRMED', citation: exactDate, reason: 'Explicit calendar deadline provided.' });
+      } else if (relDate) {
+        timelineAndDeadlines = `${relDate} (exact calendar date To be confirmed)`;
+        items.push({ id: `item-${iC++}`, category: 'Timeline', label: `Requested timeframe: ${relDate}`, status: 'CONFIRMED', citation: relDate, reason: 'Duration stated; exact start/calendar date To be confirmed.' });
+        questions.push({ id: `q-${qC++}`, priority: 'P1', question: `You mentioned "${relDate}"—what is the exact start date and hard calendar deadline?`, relatedStatus: 'MISSING', citation: relDate });
+      } else {
+        items.push({ id: `item-${iC++}`, category: 'Timeline', label: 'Exact launch date or milestones', status: 'MISSING', citation: null, reason: 'No calendar deadline specified.' });
+        if (!questions.some(q => q.question.includes('calendar date'))) questions.push({ id: `q-${qC++}`, priority: 'P1', question: 'What is your exact target launch date or hard deadline?', relatedStatus: 'MISSING', citation: null });
+      }
+      const contentSent = sentences.find(s => /\b(provide|supply|send)\b.*\b(copy|text|content|images|photos|logos|figma|assets)\b/i.test(s));
+      let contentAndAssetsOwner = TBC_VALUE;
+      if (contentSent) { contentAndAssetsOwner = contentSent; items.push({ id: `item-${iC++}`, category: 'Responsibility', label: 'Content & brand asset owner stated', status: 'CONFIRMED', citation: contentSent, reason: 'Client specified who provides copy and assets.' }); }
+      else { items.push({ id: `item-${iC++}`, category: 'Responsibility', label: 'Content, copywriting & media ownership', status: 'MISSING', citation: null, reason: 'Unstated who supplies text, assets, and branding.' }); questions.push({ id: `q-${qC++}`, priority: 'P2', question: 'Who will provide final copy, visual/media assets, and branding, and when will they be ready?', relatedStatus: 'MISSING', citation: null }); }
+      items.push({ id: `item-${iC++}`, category: 'Acceptance', label: 'Definition of done, revisions & hosting owner', status: 'MISSING', citation: null, reason: 'No QA sign-off criteria, revision limit, or hosting owner stated.' });
+      questions.push({ id: `q-${qC++}`, priority: 'P3', question: 'What defines final sign-off (QA/revisions), and who owns hosting/deployment?', relatedStatus: 'MISSING', citation: null });
+      if (!deliverables.length) deliverables.push({ id: `del-${dC++}`, text: 'Confirm core deliverables and scope boundaries with client', citation: null, status: 'TBC', done: false });
+      const prio = { P1: 1, P2: 2, P3: 3 };
+      const uniqueQs = Array.from(new Map(questions.map(q => [q.question, q])).values()).sort((a,b) => prio[a.priority] - prio[b.priority]).slice(0, 7);
+      return enforceGrounding(text, {
+        items, vagueTerms,
+        briefFields: {
+          projectGoal: artifact ? `Deliver: ${artifact} (unstated details marked To be confirmed).` : (sentences[0] ? `Based on request: "${sentences[0]}"` : TBC_VALUE),
+          pagesAndScope, confirmedFeatures: confirmedFeatures.length ? confirmedFeatures.join('; ') : TBC_VALUE, contentAndAssetsOwner, timelineAndDeadlines, constraintsAndTech: techMatches.length ? techMatches.join(', ') : TBC_VALUE, definitionOfDone: TBC_VALUE
+        },
+        deliverables, questions: uniqueQs, engineUsed: 'deterministic-offline'
+      });
+    }
+
+    function extractJsonPayload(rawText) {
+      let c = String(rawText || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      const fb = c.indexOf('{'), lb = c.lastIndexOf('}');
+      if (fb !== -1 && lb > fb) c = c.slice(fb, lb + 1);
+      return JSON.parse(c);
+    }
+
+    async function callGeminiModel(model, rawText, apiKey) {
+      document.getElementById('analyzeBtn').textContent = `Auditing (${model})...`;
+      const prompt = `Audit this raw client project request. NEVER invent facts. For CONFIRMED items, cite ONLY short atomic confirmed phrases (1-5 words, e.g. "local dental clinic", "5-page marketing website")—NEVER cite full sentences that contain subjective words (modern, quickly, ASAP, clean, simple, fast, nice, tight, AAA). Flag all subjective words as UNCLEAR items and vagueTerms. Always check for missing: exact pages/screens, concrete user features, exact calendar deadline, content/assets owner, and definition of done. For MISSING items, "citation" MUST be null. Mark unresolved briefFields strictly as "To be confirmed". Return valid JSON matching: { "items": [{"id","category":"Deliverable|Feature|Constraint|Timeline|Responsibility|Acceptance","label","status":"CONFIRMED|UNCLEAR|MISSING","citation","reason"}], "vagueTerms":[{"term","citation","whyUnclear"}], "briefFields":{"projectGoal","pagesAndScope","confirmedFeatures","contentAndAssetsOwner","timelineAndDeadlines","constraintsAndTech","definitionOfDone"}, "deliverables":[{"id","text","citation","status":"CONFIRMED|TBC","done":false}], "questions":[{"id","priority":"P1|P2|P3","question","relatedStatus":"UNCLEAR|MISSING","citation"}] }.\n\nRequest:\n"""\n${rawText}\n"""`;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 9000);
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0, maxOutputTokens: 4096 } })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { const err = new Error(`${model}: ${data?.error?.message || 'HTTP ' + res.status}`); err.status = res.status; throw err; }
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const jsonText = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('').trim() || parts.map(p => p.text || '').join('').trim();
+        if (!jsonText) throw new Error(`${model}: Empty response`);
+        const parsed = extractJsonPayload(jsonText);
+        parsed.engineUsed = model;
+        return mergeWithDeterministicBaseline(rawText, enforceGrounding(rawText, parsed));
+      } catch (err) {
+        if (err.name === 'AbortError') throw new Error(`${model}: Timed out (9s)`);
+        throw err;
+      } finally { clearTimeout(timer); }
+    }
+
+    async function runGeminiAudit(rawText, apiKey) {
+      const cleanKey = apiKey.trim().replace(/^["']|["']$/g, '');
+      const models = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-helium'];
+      let lastErr = null;
+      for (const m of models) {
+        try { return await callGeminiModel(m, rawText, cleanKey); }
+        catch (err) {
+          lastErr = err;
+          if (err.status === 400 && /api key/i.test(err.message)) throw err;
+          if (err.status === 401 || err.status === 403) throw err;
+        }
+      }
+      throw lastErr || new Error('All Gemini models failed');
+    }
+
+    function runSampleAudit() {
+      const el = document.getElementById('rawInput');
+      if (!el.value.trim()) { state.rawRequest = PRESETS[0]; el.value = PRESETS[0]; updateCharCount(); }
+      analyzeRequest();
+    }
+
+    async function analyzeRequest() {
+      const rawEl = document.getElementById('rawInput'), raw = rawEl.value.trim(), errBox = document.getElementById('inputError');
+      if (!raw) {
+        setView('all'); errBox.textContent = 'Please paste a client project request first — or click a sample preset above.';
+        errBox.classList.remove('hidden'); rawEl.focus(); rawEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+      }
+      if (raw.length > 15000) { errBox.textContent = 'Request exceeds 15,000 character limit.'; errBox.classList.remove('hidden'); return; }
+      errBox.classList.add('hidden'); state.rawRequest = raw;
+      const btn = document.getElementById('analyzeBtn'), topBtn = document.getElementById('topAuditBtn');
+      btn.disabled = true; topBtn.disabled = true; btn.textContent = 'Auditing...';
+      const useAi = document.getElementById('useAiToggle').checked, apiKey = document.getElementById('geminiKeyInput').value.trim();
+      let result;
+      try {
+        if (useAi && apiKey) { result = await runGeminiAudit(raw, apiKey); showToast(`Audited via ${result.engineUsed} + Hybrid Guardrail`); }
+        else { result = runDeterministicAudit(raw); showToast(useAi ? 'No API key — used Offline Engine' : 'Audited with Deterministic Engine'); }
+      } catch (err) {
+        result = runDeterministicAudit(raw);
+        errBox.textContent = `Gemini API error (${err?.message || 'Network/API error'}) — fell back to Offline Engine.`;
+        errBox.classList.remove('hidden'); showToast('API error — fell back to Offline Engine');
+      } finally { btn.disabled = false; topBtn.disabled = false; btn.textContent = 'Audit & Generate Brief'; }
+      state.audit = result; state.editedBrief = { ...result.briefFields }; state.editedDeliverables = result.deliverables.map(d => ({ ...d })); state.editedQuestions = result.questions.map(q => ({ ...q }));
+      state.activeCitation = null; state.statusFilter = 'ALL'; saveState(); renderAll();
+    }
+
+    function loadPreset(i) { state.rawRequest = PRESETS[i]; document.getElementById('rawInput').value = PRESETS[i]; document.getElementById('inputError').classList.add('hidden'); updateCharCount(); saveState(); showToast('Loaded sample preset'); }
+    function clearInput() { state.rawRequest = ''; document.getElementById('rawInput').value = ''; document.getElementById('inputError').classList.add('hidden'); updateCharCount(); saveState(); }
+    function resetAll() {
+      localStorage.removeItem(STORAGE_KEY);
+      state.rawRequest = ''; state.audit = null; state.editedBrief = null; state.editedDeliverables = null; state.editedQuestions = null; state.activeCitation = null; state.statusFilter = 'ALL'; state.quickSearch = ''; state.currentView = 'all';
+      document.getElementById('rawInput').value = ''; document.getElementById('inputError').classList.add('hidden'); document.getElementById('quickFilterInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden'); document.getElementById('searchCountBadge').classList.add('hidden'); document.getElementById('searchBanner').classList.add('hidden');
+      updateCharCount(); setView('all'); renderAll(); showToast('Workspace reset');
+    }
+    function toggleTheme() { state.darkMode = !state.darkMode; applyTheme(); saveState(); }
+    function applyTheme() { document.documentElement.classList.toggle('dark', state.darkMode); document.getElementById('themeLabel').textContent = state.darkMode ? '☀️ Light' : '🌙 Dark'; }
+    function toggleSidebar() {
+      state.sidebarCollapsed = !state.sidebarCollapsed;
+      const sb = document.getElementById('sidebar'), hr = document.getElementById('sidebarHeaderRow');
+      sb.classList.toggle('w-[232px]', !state.sidebarCollapsed); sb.classList.toggle('w-[74px]', state.sidebarCollapsed);
+      hr.classList.toggle('flex-col', state.sidebarCollapsed); hr.classList.toggle('gap-2', state.sidebarCollapsed);
+      document.getElementById('collapseIcon').style.transform = state.sidebarCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+      document.querySelectorAll('.sidebar-label').forEach(el => el.classList.toggle('hidden', state.sidebarCollapsed));
+      saveState();
+    }
+    function setView(view) {
+      state.currentView = view;
+      document.querySelectorAll('#sidebarNav .nav-item').forEach(b => {
+        const a = b.dataset.view === view;
+        b.classList.toggle('active', a); b.classList.toggle('font-semibold', a); b.classList.toggle('text-slate-800', a); b.classList.toggle('dark:text-white', a);
+        b.classList.toggle('text-slate-600', !a); b.classList.toggle('dark:text-slate-400', !a);
+      });
+      document.querySelectorAll('#mobileNav button').forEach(b => { const a = b.dataset.view === view; b.classList.toggle('text-violet-500', a); b.classList.toggle('font-semibold', a); });
+      document.querySelectorAll('#focusedViewTabs button').forEach(b => { const a = b.dataset.view === view; b.classList.toggle('bg-violet-600', a); b.classList.toggle('text-white', a); b.classList.toggle('border-violet-500', a); });
+      applyViewLayout(true); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function applyViewLayout(animate) {
+      const v = state.currentView, isF = v !== 'all', hasA = Boolean(state.audit);
+      const fh = document.getElementById('focusedViewHeader'), inp = document.getElementById('inputSection');
+      fh.classList.toggle('hidden', !isF);
+      if (isF && VIEW_META[v]) { document.getElementById('focusedViewTitle').textContent = VIEW_META[v].title; document.getElementById('focusedViewSubtitle').textContent = VIEW_META[v].subtitle; if (animate) triggerReveal(fh); }
+      inp.classList.toggle('hidden', isF);
+      if (!isF && animate) triggerReveal(inp);
+      if (!hasA) {
+        if (isF && VIEW_META[v]) { document.getElementById('emptyHeroTitle').textContent = `Run an audit to open ${VIEW_META[v].title}`; document.getElementById('emptyHeroDesc').textContent = 'We will analyze a sample request (or your pasted text) and open this workspace.'; }
+        else { document.getElementById('emptyHeroTitle').textContent = 'Turn messy requests into clear, auditable briefs'; document.getElementById('emptyHeroDesc').textContent = 'Click below to load a sample client request and inspect confirmed requirements, vague buzzwords, and prioritised client questions.'; }
+        if (animate) triggerReveal(document.getElementById('emptyState'));
+        return;
+      }
+      document.getElementById('kpiStrip').classList.toggle('hidden', isF);
+      const sA = v === 'all' || v === 'audit', sB = v === 'all' || v === 'brief', sQ = v === 'all' || v === 'questions';
+      const secA = document.getElementById('sectionAudit'), secBR = document.getElementById('sectionBriefRow');
+      secA.classList.toggle('hidden', !sA);
+      secBR.classList.toggle('hidden', !sB && !sQ);
+      document.getElementById('sectionBrief').classList.toggle('hidden', !sB);
+      document.getElementById('sectionDeliverables').classList.toggle('hidden', !sB);
+      document.getElementById('sectionQuestions').classList.toggle('hidden', !sQ);
+      const rs = document.getElementById('rightStack'), pc = document.getElementById('messagePreviewCol');
+      if (v === 'questions') { rs.classList.remove('lg:col-span-5'); rs.classList.add('lg:col-span-7'); pc.classList.remove('hidden'); updateClientMessagePreview(); }
+      else { rs.classList.remove('lg:col-span-7'); rs.classList.add('lg:col-span-5'); pc.classList.add('hidden'); }
+      if (animate) { if (sA) triggerReveal(secA); if (sB || sQ) triggerReveal(secBR); }
+    }
+    function onQuickSearch(val) {
+      state.quickSearch = val.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.quickSearch);
+      if (!state.audit) { if (state.quickSearch) showToast('Run an audit first to search claims'); document.getElementById('searchCountBadge').classList.add('hidden'); return; }
+      if (state.quickSearch) {
+        state.activeCitation = null;
+        state.statusFilter = 'ALL';
+        if (state.currentView === 'brief' || state.currentView === 'questions') setView('audit');
+      }
+      renderEvidence();
+      renderAuditPanel();
+    }
+    function onSearchKeyDown(e) { if (e.key === 'Enter' && state.quickSearch && state.audit) { e.preventDefault(); jumpToAuditResults(); } else if (e.key === 'Escape') clearQuickSearch(); }
+    function clearQuickSearch() {
+      state.quickSearch = ''; document.getElementById('quickFilterInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden'); document.getElementById('searchCountBadge').classList.add('hidden'); document.getElementById('searchBanner').classList.add('hidden');
+      if (state.audit) { renderEvidence(); renderAuditPanel(); }
+    }
+    function clearAllAuditFilters() {
+      state.quickSearch = ''; state.activeCitation = null; state.statusFilter = 'ALL';
+      document.getElementById('quickFilterInput').value = ''; document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('searchCountBadge').classList.add('hidden'); document.getElementById('searchBanner').classList.add('hidden');
+      if (state.audit) { renderEvidence(); renderAuditPanel(); }
+    }
+    function jumpToAuditResults() {
+      if (!state.audit) return;
+      if (state.currentView === 'brief' || state.currentView === 'questions') setView('audit');
+      const el = document.getElementById('auditCardContainer'); el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('ring-2','ring-violet-500'); setTimeout(() => el.classList.remove('ring-2','ring-violet-500'), 1400);
+    }
+    function toggleApiKeyBox() { document.getElementById('geminiKeyInput').classList.toggle('hidden', !document.getElementById('useAiToggle').checked); }
+    function toggleModal(o) { document.getElementById('disclosureModal').classList.toggle('hidden', !o); }
+    function updateCharCount() { const l = document.getElementById('rawInput').value.length, el = document.getElementById('charCount'); el.textContent = `${l.toLocaleString()} / 15,000 chars`; el.className = l > 15000 ? 'text-rose-500 font-semibold' : ''; }
+    function setActiveCitation(c) { state.activeCitation = (state.activeCitation && c && state.activeCitation.toLowerCase() === c.toLowerCase()) ? null : (c || null); renderEvidence(); renderAuditPanel(); }
+    function setStatusFilter(s) { state.statusFilter = s; renderAuditPanel(); }
+
+    function renderAll() {
+      const hasA = Boolean(state.audit);
+      document.getElementById('emptyState').classList.toggle('hidden', hasA);
+      const rw = document.getElementById('resultsWorkspace');
+      rw.classList.toggle('hidden', !hasA);
+      document.getElementById('exportActions').classList.toggle('hidden', !hasA);
+      const bA = document.getElementById('navBadgeAudit'), bQ = document.getElementById('navBadgeQuestions');
+      if (!hasA) { bA.classList.add('hidden'); bQ.classList.add('hidden'); applyViewLayout(false); return; }
+      const items = state.audit.items;
+      animateCount(document.getElementById('kpiConfirmed'), items.filter(i => i.status === 'CONFIRMED').length);
+      animateCount(document.getElementById('kpiUnclear'), items.filter(i => i.status === 'UNCLEAR').length);
+      animateCount(document.getElementById('kpiMissing'), items.filter(i => i.status === 'MISSING').length);
+      animateCount(document.getElementById('kpiQuestions'), state.editedQuestions.length);
+      document.getElementById('auditMeta').textContent = `${state.audit.engineUsed} · ${new Date(state.audit.analyzedAt).toLocaleTimeString()}`;
+      bA.textContent = items.length; bA.classList.remove('hidden');
+      bQ.textContent = state.editedQuestions.length; bQ.classList.remove('hidden');
+      renderEvidence(); renderAuditPanel(); renderBriefFields(); renderDeliverables(); renderQuestions(); applyViewLayout(true);
+    }
+
+    function resolveEvidenceSpans(raw, items) {
+      const unclear = [], confirmed = [];
+      for (const item of items) {
+        if ((item.status === 'CONFIRMED' || item.status === 'UNCLEAR') && item.citation) {
+          const r = findCitationRange(raw, item.citation);
+          if (r) (item.status === 'UNCLEAR' ? unclear : confirmed).push({ ...r, citeText: r.matchedText, status: item.status, label: item.label });
+        }
+      }
+      unclear.sort((a, b) => a.start - b.start || b.end - a.end);
+      const finalSpans = []; let uCur = 0;
+      for (const u of unclear) { if (u.start >= uCur) { finalSpans.push(u); uCur = u.end; } }
+      confirmed.sort((a, b) => a.start - b.start || a.end - b.end);
+      for (const c of confirmed) {
+        let pos = c.start;
+        const blockers = finalSpans.filter(f => f.end > c.start && f.start < c.end).sort((a, b) => a.start - b.start);
+        for (const b of blockers) {
+          if (b.start > pos) finalSpans.push({ start: pos, end: b.start, matchedText: raw.slice(pos, b.start), citeText: c.citeText, status: 'CONFIRMED', label: c.label });
+          pos = Math.max(pos, b.end);
+        }
+        if (pos < c.end) finalSpans.push({ start: pos, end: c.end, matchedText: raw.slice(pos, c.end), citeText: c.citeText, status: 'CONFIRMED', label: c.label });
+      }
+      return finalSpans.sort((a, b) => a.start - b.start);
+    }
+
+    function renderEvidence() {
+      const raw = state.rawRequest, spans = resolveEvidenceSpans(raw, state.audit.items);
+      let html = '', pos = 0;
+      for (const s of spans) {
+        if (s.start > pos) html += esc(raw.slice(pos, s.start));
+        const act = state.activeCitation
+          ? (state.activeCitation.toLowerCase() === s.citeText.toLowerCase() || s.matchedText.toLowerCase().includes(state.activeCitation.toLowerCase()))
+          : (state.quickSearch && s.matchedText.toLowerCase().includes(state.quickSearch));
+        const cls = s.status === 'CONFIRMED' ? 'bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 border-b-2 border-emerald-500' : 'bg-amber-500/20 text-amber-900 dark:text-amber-200 border-b-2 border-amber-500';
+        html += `<mark data-cite="${esc(s.citeText)}" onclick="setActiveCitation(this.dataset.cite)" title="${esc(s.status+': '+s.label)}" class="cursor-pointer rounded px-1 py-0.5 ${cls} ${act ? 'ring-2 ring-violet-500 font-semibold' : ''}">${esc(raw.slice(s.start, s.end))}</mark>`;
+        pos = s.end;
+      }
+      if (pos < raw.length) html += esc(raw.slice(pos));
+      document.getElementById('evidenceBox').innerHTML = html;
+      const fb = document.getElementById('activeFilterBar');
+      if (state.activeCitation) { fb.classList.remove('hidden'); document.getElementById('activeFilterText').innerHTML = `Filtering by quote: <strong>&ldquo;${esc(state.activeCitation)}&rdquo;</strong>`; }
+      else fb.classList.add('hidden');
+    }
+
+    function renderAuditPanel() {
+      const items = state.audit.items;
+      const counts = { ALL: items.length, CONFIRMED: items.filter(i => i.status === 'CONFIRMED').length, UNCLEAR: items.filter(i => i.status === 'UNCLEAR').length, MISSING: items.filter(i => i.status === 'MISSING').length };
+      const btns = [
+        { k: 'ALL', label: `All (${counts.ALL})`, active: 'bg-violet-600 text-white', idle: 'bg-violet-500/10 dark:bg-white/5 text-slate-700 dark:text-slate-300' },
+        { k: 'CONFIRMED', label: `Confirmed (${counts.CONFIRMED})`, active: 'bg-emerald-600 text-white', idle: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' },
+        { k: 'UNCLEAR', label: `Unclear (${counts.UNCLEAR})`, active: 'bg-amber-600 text-white', idle: 'bg-amber-500/10 text-amber-700 dark:text-amber-300' },
+        { k: 'MISSING', label: `Missing (${counts.MISSING})`, active: 'bg-rose-600 text-white', idle: 'bg-rose-500/10 text-rose-700 dark:text-rose-300' }
+      ];
+      document.getElementById('auditFilterBtns').innerHTML = btns.map(b => `<button onclick="setStatusFilter('${b.k}')" class="px-2.5 py-1 rounded-full font-medium ${state.statusFilter === b.k ? b.active : b.idle}">${b.label}</button>`).join('');
+      const wb = document.getElementById('guardrailWarnings');
+      if (state.audit.groundingWarnings.length) { wb.classList.remove('hidden'); wb.innerHTML = `<strong>Anti-Hallucination Guardrail Triggered:</strong><ul class="list-disc pl-4 mt-1">${state.audit.groundingWarnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>`; }
+      else wb.classList.add('hidden');
+      const vb = document.getElementById('vagueFlagsBox');
+      if ((state.statusFilter === 'ALL' || state.statusFilter === 'UNCLEAR') && state.audit.vagueTerms.length > 0) {
+        vb.classList.remove('hidden');
+        vb.innerHTML = `<div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-2 flex items-center justify-between"><span>Flagged Vague Buzzwords (${state.audit.vagueTerms.length})</span><span class="text-[10px] font-normal text-slate-400">Click phrase to filter</span></div><div class="flex flex-wrap gap-1.5">${
+          state.audit.vagueTerms.map(v => {
+            const act = state.activeCitation
+              ? state.activeCitation.toLowerCase() === v.citation.toLowerCase()
+              : (state.quickSearch && v.citation.toLowerCase().includes(state.quickSearch));
+            return `<button data-cite="${esc(v.citation)}" onclick="setActiveCitation(this.dataset.cite)" title="${esc(v.whyUnclear)}" class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full border ${act ? 'bg-violet-600 text-white border-violet-500 shadow-sm' : 'bg-white/80 dark:bg-white/[0.05] text-slate-700 dark:text-slate-200 border-slate-300/70 dark:border-white/10 hover:border-violet-400'}"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>&ldquo;${esc(v.citation)}&rdquo;</button>`;
+          }).join('')
+        }</div>`;
+      } else vb.classList.add('hidden');
+
+      let visible = items.filter(i => {
+        const sOk = state.statusFilter === 'ALL' || i.status === state.statusFilter;
+        const cLow = (i.citation || '').toLowerCase(), aLow = (state.activeCitation || '').toLowerCase();
+        const cOk = !aLow || (cLow && (cLow === aLow || cLow.includes(aLow) || aLow.includes(cLow)));
+        const qOk = !state.quickSearch || (i.label+' '+i.reason+' '+i.category+' '+(i.citation||'')).toLowerCase().includes(state.quickSearch);
+        return sOk && cOk && qOk;
+      });
+
+      if (state.quickSearch) {
+        const q = state.quickSearch;
+        const score = i => ((i.citation || '').toLowerCase().includes(q) ? 4 : 0) + (i.label.toLowerCase().includes(q) ? 2 : 0) + (i.category.toLowerCase().includes(q) ? 1 : 0);
+        visible.sort((a, b) => score(b) - score(a));
+      }
+
+      const cb = document.getElementById('searchCountBadge'), bn = document.getElementById('searchBanner'), ap = document.getElementById('auditMatchPill'), ac = document.getElementById('auditCardContainer');
+      if (state.quickSearch) {
+        const lbl = `${visible.length} match${visible.length === 1 ? '' : 'es'}`;
+        cb.textContent = `${lbl} ↓`; cb.classList.remove('hidden'); bn.classList.remove('hidden');
+        document.getElementById('searchBannerText').innerHTML = `Showing <strong>${visible.length}</strong> matching claim${visible.length===1?'':'s'} for <strong>&ldquo;${esc(state.quickSearch)}&rdquo;</strong> inside <strong>Requirement Audit</strong>.`;
+        ap.textContent = `${lbl} found`; ap.classList.remove('hidden'); ac.classList.add('ring-2','ring-violet-500/60');
+      } else { cb.classList.add('hidden'); bn.classList.add('hidden'); ap.classList.add('hidden'); ac.classList.remove('ring-2','ring-violet-500/60'); }
+
+      const er = [];
+      if (state.statusFilter !== 'ALL') er.push(`${state.statusFilter.toLowerCase()} status`);
+      if (state.activeCitation) er.push(`quote &ldquo;${esc(state.activeCitation)}&rdquo;`);
+      if (state.quickSearch) er.push(`search &ldquo;${esc(state.quickSearch)}&rdquo;`);
+      const fd = er.length ? er.join(' + ') : 'current filters';
+
+      document.getElementById('auditItemsList').innerHTML = visible.length ? visible.map((item, idx) => {
+        const badge = item.status === 'CONFIRMED' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25' : item.status === 'UNCLEAR' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/25' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/25';
+        const citeBtn = item.citation ? `<button data-cite="${esc(item.citation)}" onclick="setActiveCitation(this.dataset.cite)" class="mt-2 inline-block px-2.5 py-0.5 rounded-full text-[11px] bg-violet-500/10 dark:bg-white/[0.06] border border-violet-300/50 dark:border-white/10 text-violet-800 dark:text-slate-200 hover:border-violet-400">Quote: &ldquo;${highlightEsc(item.citation, state.quickSearch)}&rdquo;</button>` : '';
+        return `<div class="sub-surface p-3.5 stagger-card" style="--i:${Math.min(idx, 10)}"><div class="flex items-start justify-between gap-2"><div><div class="text-sm font-medium">${highlightEsc(item.label, state.quickSearch)}</div><p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${highlightEsc(item.reason, state.quickSearch)}</p></div><div class="flex flex-col items-end gap-1 shrink-0"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badge}">${item.status}</span><span class="text-[10px] text-slate-400 uppercase">${highlightEsc(item.category, state.quickSearch)}</span></div></div>${citeBtn}</div>`;
+      }).join('') : `<p class="text-xs text-slate-500 py-6 text-center animate-enter">No audit items match ${fd}. <button onclick="clearAllAuditFilters()" class="text-violet-500 font-semibold underline ml-1 hover:text-violet-400">Reset filters</button></p>`;
+    }
+
+    function renderBriefFields() {
+      document.getElementById('briefFieldsContainer').innerHTML = Object.keys(BRIEF_LABELS).map(k => {
+        const val = state.editedBrief[k] ?? TBC_VALUE, isTbc = val.trim().toLowerCase() === TBC_VALUE.toLowerCase();
+        return `<div><div class="flex items-center justify-between mb-1"><label class="text-xs font-semibold text-slate-700 dark:text-slate-300">${esc(BRIEF_LABELS[k])}</label><span id="tbc-badge-${k}" class="${isTbc ? '' : 'hidden'} px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25">To be confirmed</span></div><textarea rows="2" oninput="updateBriefField('${k}', this.value, this)" class="w-full rounded-2xl border px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/60 transition ${isTbc ? 'border-rose-300/80 dark:border-rose-500/30 bg-rose-50/60 dark:bg-rose-950/20 text-rose-700 dark:text-rose-300 italic' : 'border-violet-200/80 dark:border-white/10 bg-white/90 dark:bg-black/35'}">${esc(val)}</textarea></div>`;
+      }).join('');
+    }
+    function updateBriefField(k, v, el) {
+      state.editedBrief[k] = v; saveState();
+      if (!el) return;
+      const isTbc = v.trim().toLowerCase() === TBC_VALUE.toLowerCase();
+      document.getElementById(`tbc-badge-${k}`)?.classList.toggle('hidden', !isTbc);
+      el.className = `w-full rounded-2xl border px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/60 transition ${isTbc ? 'border-rose-300/80 dark:border-rose-500/30 bg-rose-50/60 dark:bg-rose-950/20 text-rose-700 dark:text-rose-300 italic' : 'border-violet-200/80 dark:border-white/10 bg-white/90 dark:bg-black/35'}`;
+    }
+    function renderDeliverables() {
+      const list = state.editedDeliverables;
+      document.getElementById('deliverableProgress').textContent = `${list.filter(d => d.done).length}/${list.length} checked`;
+      document.getElementById('deliverablesList').innerHTML = list.map((d, i) => `<div class="sub-surface flex items-start gap-2.5 p-3 stagger-card" style="--i:${Math.min(i, 8)}"><input type="checkbox" ${d.done ? 'checked' : ''} onchange="toggleDeliverable(${i})" class="mt-1 rounded border-slate-400 text-violet-600 transition" /><div class="flex-1 min-w-0"><input type="text" value="${esc(d.text)}" oninput="editDeliverable(${i}, this.value)" class="w-full bg-transparent text-sm focus:outline-none transition ${d.done ? 'line-through text-slate-400' : ''}" /><div class="flex flex-wrap items-center gap-2 mt-1 text-[11px]"><span class="px-2 py-0.5 rounded-full font-medium ${d.status === 'CONFIRMED' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}">${d.status === 'CONFIRMED' ? 'Confirmed' : 'To be confirmed'}</span>${d.citation ? `<span class="text-slate-500 dark:text-slate-400 truncate">Quote: &ldquo;${esc(d.citation)}&rdquo;</span>` : ''}</div></div><button onclick="removeDeliverable(${i})" class="text-xs text-slate-400 hover:text-rose-500 px-1">✕</button></div>`).join('');
+    }
+    function toggleDeliverable(i) { state.editedDeliverables[i].done = !state.editedDeliverables[i].done; saveState(); renderDeliverables(); }
+    function editDeliverable(i, v) { state.editedDeliverables[i].text = v; saveState(); }
+    function removeDeliverable(i) { state.editedDeliverables.splice(i, 1); saveState(); renderDeliverables(); }
+    function addDeliverable(e) { e.preventDefault(); const inp = document.getElementById('newDeliverableInput'), v = inp.value.trim(); if (!v) return; state.editedDeliverables.push({ id: `del-${Date.now()}`, text: v, citation: null, status: 'TBC', done: false }); inp.value = ''; saveState(); renderDeliverables(); }
+    function renderQuestions() {
+      const list = state.editedQuestions;
+      document.getElementById('questionsHeader').textContent = `Prioritised Client Questions (${list.length})`;
+      document.getElementById('questionsList').innerHTML = list.length ? list.map((q, i) => {
+        const pc = q.priority === 'P1' ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30' : q.priority === 'P2' ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30' : 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/30';
+        return `<div class="sub-surface flex items-start gap-2.5 p-3 stagger-card" style="--i:${Math.min(i, 8)}"><span class="text-xs font-semibold text-violet-500 mt-1">${i+1}.</span><div class="flex-1 min-w-0"><textarea rows="2" oninput="editQuestion(${i}, this.value)" class="w-full bg-transparent text-sm focus:outline-none resize-none">${esc(q.question)}</textarea><div class="flex flex-wrap items-center gap-2 mt-1 text-[11px]"><span class="px-2 py-0.5 rounded-full font-semibold border ${pc}">${esc(q.priority)}</span><span class="text-slate-500 dark:text-slate-400">Resolves: ${esc(q.relatedStatus)}</span>${q.citation ? `<span class="text-slate-500 dark:text-slate-400">Ref: &ldquo;${esc(q.citation)}&rdquo;</span>` : ''}</div></div><button onclick="removeQuestion(${i})" class="text-xs text-slate-400 hover:text-rose-500 px-1">✕</button></div>`;
+      }).join('') : `<p class="text-xs text-slate-500 text-center py-4 animate-enter">All questions cleared.</p>`;
+      updateClientMessagePreview();
+    }
+    function editQuestion(i, v) { state.editedQuestions[i].question = v; saveState(); updateClientMessagePreview(); }
+    function removeQuestion(i) { state.editedQuestions.splice(i, 1); saveState(); document.getElementById('kpiQuestions').textContent = state.editedQuestions.length; document.getElementById('navBadgeQuestions').textContent = state.editedQuestions.length; renderQuestions(); }
+    function buildClientMessageText() {
+      const qs = state.editedQuestions || []; if (!qs.length) return 'No open questions remaining.';
+      return ['Hi there,', '', 'Thanks for sending over your project request! Before we begin or finalise the estimate, could you please clarify a few quick details so we stay aligned?', '', ...qs.map((q, i) => `${i+1}. ${q.question}${q.citation ? ` (regarding "${q.citation}")` : ''}`), '', 'Once these are confirmed, I will update the project brief and timeline accordingly.'].join('\n');
+    }
+    function updateClientMessagePreview() { const el = document.getElementById('clientMessagePreview'); if (el) el.textContent = buildClientMessageText(); }
+    function buildMarkdown() {
+      const lines = ['# Project Brief (Generated by BriefReady)', `_Audited: ${new Date(state.audit.analyzedAt).toLocaleString()} | Engine: ${state.audit.engineUsed}_`, '', '## 1. Draft Brief (Confirmed Facts Only)'];
+      Object.keys(BRIEF_LABELS).forEach(k => lines.push(`- **${BRIEF_LABELS[k]}:** ${state.editedBrief[k]}`));
+      lines.push('', '## 2. Deliverables Checklist');
+      state.editedDeliverables.forEach(d => lines.push(`- ${d.done ? '[x]' : '[ ]'} ${d.text}${d.citation ? ` _(Source: "${d.citation}")_` : ' _(To be confirmed)_'}`));
+      lines.push('', '## 3. Prioritised Client Questions');
+      state.editedQuestions.forEach((q, i) => lines.push(`${i+1}. **[${q.priority}]** ${q.question}${q.citation ? ` [Ref: "${q.citation}"]` : ''}`));
+      lines.push('', '## 4. Original Pasted Request', '```text', state.rawRequest.trim(), '```');
+      return lines.join('\n');
+    }
+    async function copyMarkdown() { const ok = await copyText(buildMarkdown()); showToast(ok ? 'Copied full brief as Markdown' : 'Copy failed — use ↓ .md'); }
+    async function copyClientMessage() { const qs = state.editedQuestions; if (!qs || !qs.length) return showToast('No questions to copy'); const ok = await copyText(buildClientMessageText()); showToast(ok ? 'Copied client follow-up message' : 'Copy failed'); }
+    function downloadFile(ext) { const b = new Blob([buildMarkdown()], { type: ext === 'md' ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8' }), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = `briefready-brief.${ext}`; a.click(); URL.revokeObjectURL(u); }
+
+    document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); document.getElementById('quickFilterInput').focus(); } });
+    loadState(); applyTheme();
+    if (state.sidebarCollapsed) { state.sidebarCollapsed = false; toggleSidebar(); }
+    const rawEl = document.getElementById('rawInput'); rawEl.value = state.rawRequest;
+    rawEl.addEventListener('input', () => { state.rawRequest = rawEl.value; updateCharCount(); saveState(); });
+    updateCharCount(); renderAll();
+  </script>
+</body>
+</html>
